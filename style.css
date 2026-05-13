@@ -1,0 +1,358 @@
+:root {
+    --primary: #00f2fe;
+    --secondary: #4facfe;
+    --bg-dark: #0a0b1e;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --accent-glow: rgba(0, 242, 254, 0.3);
+    --font-arabic: 'Cairo', sans-serif;
+    --font-english: 'Outfit', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: var(--font-arabic);
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    direction: rtl;
+}
+
+#bg-video {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    min-width: 100%;
+    min-height: 100%;
+    z-index: -1;
+    object-fit: cover;
+    opacity: 0.4;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, transparent 0%, rgba(10, 11, 30, 0.8) 100%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(10px, 4vw, 40px);
+    position: relative;
+    z-index: 1;
+}
+
+.brand-container {
+    display: flex;
+    align-items: center;
+}
+
+.brand-title {
+    font-size: clamp(1.8rem, 6vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(to bottom, #fff, #ccc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+    letter-spacing: 1px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: clamp(20px, 5vh, 60px);
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 15px);
+}
+
+.logo-icon {
+    width: clamp(35px, 6vw, 50px);
+    height: clamp(35px, 6vw, 50px);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.logo-icon svg {
+    width: 60%;
+    height: 60%;
+}
+
+.brand-name {
+    font-family: var(--font-english);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    letter-spacing: 1px;
+    background: linear-gradient(to right, #fff, var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(20px, 4vh, 50px);
+    width: 100%;
+}
+
+.scan-prompt {
+    text-align: center;
+    animation: fadeIn 1s ease-out;
+    position: relative;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(15px, 3vh, 30px);
+    width: 100%;
+}
+
+.guide-illustration {
+    width: clamp(150px, 40vw, 350px);
+    height: auto;
+    filter: drop-shadow(0 0 20px var(--accent-glow));
+    animation: float 4s ease-in-out infinite;
+}
+
+.guide-illustration img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+.scan-prompt::after {
+    content: '';
+    position: absolute;
+    top: 60%;
+    left: 10%;
+    width: 80%;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--primary), transparent);
+    box-shadow: 0 0 15px var(--primary);
+    animation: scanMove 3s ease-in-out infinite;
+}
+
+@keyframes scanMove {
+    0%, 100% { transform: translateY(0); opacity: 0; }
+    50% { transform: translateY(clamp(80px, 15vh, 160px)); opacity: 1; }
+}
+
+.scan-prompt h1 {
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    font-weight: 800;
+    margin-bottom: 5px;
+    background: linear-gradient(to bottom, #fff, #ccc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+}
+
+.scan-prompt p {
+    font-size: clamp(1rem, 3vw, 1.8rem);
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    font-family: var(--font-english);
+}
+
+.result-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: clamp(20px, 4vw, 40px);
+    width: 95%;
+    max-width: 1100px;
+    padding: clamp(25px, 5vw, 60px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(15px, 3vh, 40px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform: translateY(30px);
+    opacity: 0;
+}
+
+.result-card.visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.result-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label {
+    font-size: clamp(0.9rem, 2vw, 1.3rem);
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.value {
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+#product-price {
+    font-size: clamp(4rem, 15vw, 10rem);
+    background: linear-gradient(to left, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.barcode-badge {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 18px;
+    border-radius: 100px;
+    font-family: var(--font-english);
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    color: var(--secondary);
+    border: 1px solid rgba(79, 172, 254, 0.3);
+    margin-bottom: 10px;
+}
+
+footer {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+    color: var(--text-secondary);
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: #4caf50;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #4caf50;
+    animation: pulse 2s infinite;
+}
+
+.pulse-dot.offline {
+    background: #ff4444;
+    box-shadow: 0 0 10px #ff4444;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.5s ease;
+}
+
+.loading-overlay p {
+    font-size: 1.2rem;
+    margin-top: 20px;
+    color: var(--text-secondary);
+}
+
+.spinner {
+    width: clamp(40px, 8vw, 60px);
+    height: clamp(40px, 8vw, 60px);
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden { display: none; }
+
+.result-card.not-found {
+    border: 1px solid rgba(255, 68, 68, 0.5);
+    box-shadow: 0 0 40px rgba(255, 68, 68, 0.2);
+}
+
+.result-card.not-found #product-price {
+    background: linear-gradient(to left, #ff4444, #ff8888);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.barcode-badge.error {
+    color: #ff4444;
+    border-color: rgba(255, 68, 68, 0.3);
+}
+
+::-webkit-scrollbar { width: 0px; }
+
+/* Portrait / Mobile Tweaks */
+@media (max-aspect-ratio: 1/1) {
+    .guide-illustration { width: 60vw; }
+    .scan-prompt h1 { font-size: 10vw; }
+    #product-price { font-size: 20vw; }
+}
+

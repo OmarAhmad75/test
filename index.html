@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bwabtack.com</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <video autoplay muted loop id="bg-video">
+        <source src="back.mp4" type="video/mp4">
+    </video>
+
+    <div id="loader" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>جاري مزامنة البيانات...</p>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="brand-container">
+                <span class="brand-title">استعلام سعر البيع</span>
+            </div>
+            <div class="status-indicator">
+                <div id="status-dot" class="pulse-dot"></div>
+                <span id="status-text">النظام متصل</span>
+            </div>
+        </header>
+
+        <div class="content">
+            <div id="scan-prompt" class="scan-prompt">
+                <div class="guide-illustration">
+                    <img src="scan_guide.png" alt="Scan Guide">
+                </div>
+                <h1>امسح باركود المنتج</h1>
+                <p>READY TO SCAN</p>
+            </div>
+
+            <div id="result-card" class="result-card hidden">
+                <div class="barcode-badge" id="product-barcode">-</div>
+
+                <div class="result-item">
+                    <span class="label">اسم المنتج</span>
+                    <span id="product-name" class="value">-</span>
+                </div>
+
+                <div class="result-item">
+                    <span class="label">السعر النهائي</span>
+                    <div id="product-price" class="value">-</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="status-indicator">
+                <span id="last-update">V 1.2.0</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const card = document.getElementById('result-card');
+        const prompt = document.getElementById('scan-prompt');
+
+        const nameEl = document.getElementById('product-name');
+        const priceEl = document.getElementById('product-price');
+        const barcodeEl = document.getElementById('product-barcode');
+
+        let db = {};
+        let lastBarcode = null;
+        let hideTimeout = null;
+
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('status-dot');
+
+        function updateConnectionStatus() {
+            if (navigator.onLine) {
+                statusText.textContent = "النظام متصل";
+                statusDot.classList.remove('offline');
+            } else {
+                statusText.textContent = "النظام غير متصل";
+                statusDot.classList.add('offline');
+            }
+        }
+
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        updateConnectionStatus();
+
+        async function loadData() {
+            const sheetId = '1G0GS-KGmYC97NH2HcDKgzmoVVJcjaugp';
+            const downloadUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+            const loader = document.getElementById('loader');
+            const updateEl = document.getElementById('last-update');
+
+            try {
+                const response = await fetch(downloadUrl);
+                const data = await response.text();
+
+                const rows = data.split('\n');
+                const startRow = 1;
+
+                const newDb = {};
+                for (let i = startRow; i < rows.length; i++) {
+                    const columns = rows[i].split(',');
+                    if (columns.length >= 3) {
+                        const barcode = columns[0].trim();
+                        const name = columns[1].trim();
+                        const price = columns[2].trim();
+                        newDb[barcode] = { name, price: price + " دينار" };
+                    }
+                }
+                db = newDb;
+
+                loader.classList.add('hidden');
+                updateEl.textContent = "تحديث: " + new Date().toLocaleTimeString('ar-EG');
+
+                if (lastBarcode && !card.classList.contains('hidden')) {
+                    updateDisplay(lastBarcode);
+                }
+
+            } catch (error) {
+                console.error("Error loading data:", error);
+                // Keep the old data if refresh fails
+            }
+        }
+
+        loadData();
+        setInterval(loadData, 5000);
+
+        let barcodeBuffer = '';
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                barcodeBuffer += e.key;
+            } else if (e.key === 'Enter') {
+                if (barcodeBuffer) {
+                    processBarcode(barcodeBuffer);
+                }
+                barcodeBuffer = '';
+            } else if (e.key === 'Escape') {
+                barcodeBuffer = '';
+                resetUI();
+            }
+        });
+
+        document.addEventListener('click', requestFullScreen, { once: true });
+
+        function playBeep() {
+            const normalBeep = 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg';
+            const audio = new Audio(normalBeep);
+            audio.play().catch(e => console.error("Error playing sound:", e));
+        }
+
+        function requestFullScreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const requestFS = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            if (!doc.fullscreenElement && requestFS) {
+                requestFS.call(docEl).catch(e => console.log(e));
+            }
+        }
+
+        function processBarcode(code) {
+            requestFullScreen();
+            playBeep(); // Always play beep on scan
+            lastBarcode = code;
+
+            updateDisplay(code);
+
+            if (hideTimeout) clearTimeout(hideTimeout);
+            hideTimeout = setTimeout(resetUI, 10000);
+        }
+
+        function updateDisplay(code) {
+            const product = db[code];
+
+            if (product) {
+                nameEl.textContent = product.name;
+                priceEl.textContent = product.price;
+                card.classList.remove('not-found');
+                barcodeEl.classList.remove('error');
+            } else {
+                nameEl.textContent = "عذراً، المنتج غير موجود";
+                priceEl.textContent = "---";
+                card.classList.add('not-found');
+                barcodeEl.classList.add('error');
+            }
+
+            barcodeEl.textContent = code;
+
+            prompt.classList.add('hidden');
+            card.classList.remove('hidden');
+            setTimeout(() => card.classList.add('visible'), 50);
+        }
+
+        function resetUI() {
+            card.classList.remove('visible');
+            setTimeout(() => {
+                card.classList.add('hidden');
+                prompt.classList.remove('hidden');
+                card.classList.remove('not-found');
+                barcodeEl.classList.remove('error');
+            }, 500);
+            lastBarcode = null;
+        }
+    </script>
+
+</body>
+
+</html>
